@@ -1,0 +1,6 @@
+- [总览与目录](README.md)
+- [01 盗版软件与商业变现](docs/01-piracy-and-commercial.md)
+- [02 收费点歌未履约](docs/02-commission-default.md)
+- [03 涉嫌开盒与疑似滥用封号](docs/03-doxxing-and-platform-abuse.md)
+- [04 历史公开争议（瓜条整理）](docs/04-guatiao-archive.md)
+- [05 可选附录（私人人际争议）](docs/05-personal-disputes-optional.md)
