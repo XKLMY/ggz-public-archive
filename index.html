@@ -343,10 +343,18 @@
       .kuro-redact:hover .kuro-text,
       .kuro-redact:focus-visible .kuro-text {
         opacity: 1;
+        color: var(--ink);
+      }
+      .kuro-redact.kuro-primary:hover .kuro-text,
+      .kuro-redact.kuro-primary:focus-visible .kuro-text {
         color: var(--accent-red);
       }
       .kuro-redact:hover,
       .kuro-redact:focus-visible {
+        border-bottom-color: var(--ink);
+      }
+      .kuro-redact.kuro-primary:hover,
+      .kuro-redact.kuro-primary:focus-visible {
         border-bottom-color: var(--accent-red);
       }
     }
@@ -360,11 +368,21 @@
     .kuro-redact.is-revealed .kuro-text,
     body.kuro-all-revealed .kuro-redact .kuro-text {
       opacity: 1;
+      color: var(--ink);
+    }
+
+    .kuro-redact.kuro-primary.is-revealed .kuro-text,
+    body.kuro-all-revealed .kuro-redact.kuro-primary .kuro-text {
       color: var(--accent-red);
     }
 
     .kuro-redact.is-revealed,
     body.kuro-all-revealed .kuro-redact {
+      border-bottom-color: var(--ink);
+    }
+
+    .kuro-redact.kuro-primary.is-revealed,
+    body.kuro-all-revealed .kuro-redact.kuro-primary {
       border-bottom-color: var(--accent-red);
     }
 
@@ -423,7 +441,33 @@
 
   <script>
     (function () {
-      const TARGET_WORD = '咕咕札';
+      const PRIMARY_WORDS = ['咕咕札'];
+      const REDACT_WORDS = [
+        '压根没把这几个小孩当人看',
+        '等一年后再解封，解封再续上',
+        'Synthesizer V Studio Flat',
+        '此后就没有任何回复了',
+        '找后台编辑说一声',
+        '你想跟他们一块吗',
+        '非法破解/修改版',
+        '你为什么还活着',
+        '一破，卧龙出山',
+        '人肉搜索',
+        '短信轰炸',
+        '后台编辑',
+        '联合打狗',
+        '投喂 AI',
+        '投喂AI',
+        '皇带鱼🐟',
+        '皇带鱼',
+        '咕咕札',
+        '破解版',
+        '开盒'
+      ];
+      function escapeRegExp(s) {
+        return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      }
+      const REDACT_REGEX = new RegExp('(' + REDACT_WORDS.map(escapeRegExp).join('|') + ')', 'g');
 
       function redactNodeTree(root) {
         if (!root) return;
@@ -432,9 +476,11 @@
           NodeFilter.SHOW_TEXT,
           {
             acceptNode: function (node) {
-              if (!node.nodeValue || node.nodeValue.indexOf(TARGET_WORD) === -1) {
+              if (!node.nodeValue || !REDACT_REGEX.test(node.nodeValue)) {
+                REDACT_REGEX.lastIndex = 0;
                 return NodeFilter.FILTER_REJECT;
               }
+              REDACT_REGEX.lastIndex = 0;
               const p = node.parentNode;
               if (!p) return NodeFilter.FILTER_REJECT;
               const tag = p.nodeName;
@@ -444,7 +490,7 @@
                 tag === 'CODE' ||
                 tag === 'PRE' ||
                 tag === 'TEXTAREA' ||
-                p.classList && (p.classList.contains('kuro-text') || p.classList.contains('kuro-redact'))
+                (p.classList && (p.classList.contains('kuro-text') || p.classList.contains('kuro-redact')))
               ) {
                 return NodeFilter.FILTER_REJECT;
               }
@@ -460,21 +506,25 @@
         }
 
         nodes.forEach(function (textNode) {
-          const parts = textNode.nodeValue.split(TARGET_WORD);
+          const text = textNode.nodeValue;
+          const parts = text.split(REDACT_REGEX);
           const frag = document.createDocumentFragment();
-          parts.forEach(function (part, idx) {
-            if (part) frag.appendChild(document.createTextNode(part));
-            if (idx < parts.length - 1) {
+          parts.forEach(function (part) {
+            if (!part) return;
+            if (REDACT_WORDS.indexOf(part) !== -1) {
               const span = document.createElement('span');
-              span.className = 'kuro-redact';
+              const isPrimary = PRIMARY_WORDS.indexOf(part) !== -1;
+              span.className = isPrimary ? 'kuro-redact kuro-primary' : 'kuro-redact';
               span.setAttribute('role', 'button');
               span.setAttribute('tabindex', '0');
               span.setAttribute('title', '悬停或点击解密');
               const inner = document.createElement('span');
               inner.className = 'kuro-text';
-              inner.textContent = TARGET_WORD;
+              inner.textContent = part;
               span.appendChild(inner);
               frag.appendChild(span);
+            } else {
+              frag.appendChild(document.createTextNode(part));
             }
           });
           textNode.parentNode.replaceChild(frag, textNode);
@@ -501,7 +551,7 @@
           '<div class="kuro-hero-title">' +
             '<span class="kuro-line">致涂黑世界的</span>' +
             '<span class="kuro-line">' +
-              '<span class="kuro-redact kuro-hero-block" role="button" tabindex="0" title="悬停或点击解密"><span class="kuro-text">咕咕札</span></span>' +
+              '<span class="kuro-redact kuro-primary kuro-hero-block" role="button" tabindex="0" title="悬停或点击解密"><span class="kuro-text">咕咕札</span></span>' +
               ' 争议书简' +
             '</span>' +
           '</div>' +
